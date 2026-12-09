@@ -20,7 +20,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: pyproject.toml
-      - uses: elastic/elastic-github-actions/elasticsearch@5ef0493557069742db30dc6f38c548dcccf38432 # master
+      - uses: elastic/elastic-github-actions/elasticsearch@master
         with:
           stack-version: 9.3.2
           security-enabled: false
