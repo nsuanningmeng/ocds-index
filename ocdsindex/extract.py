@@ -1,5 +1,5 @@
 """
-``extract_`` methods that return the documents to index as a list of dicts.
+``extract_`` functions that return the documents to index.
 
 Each dict sets these keys:
 
@@ -12,9 +12,11 @@ text
 """
 
 import logging
+from collections import defaultdict
 
 import lxml.html
 from lxml import etree
+from markdown_it import MarkdownIt
 
 from ocdsindex.exceptions import MissingHeadingError
 
@@ -88,5 +90,43 @@ def extract_sphinx(url, tree):
     return documents
 
 
-def extract_extension_explorer(url, tree):
-    pass
+def _extract_readme(parser, readme):
+    tree = lxml.html.fragment_fromstring(parser.render(readme), create_parent=True)
+
+    # The Explorer displays the localized extension name instead of the introductory heading.
+    if len(tree) and tree[0].tag == "h1":
+        tree.remove(tree[0])
+
+    # As with the Sphinx documentation, omit code blocks and keep inline field names.
+    etree.strip_elements(tree, "pre", "script", "style", with_tail=False)
+    return "\n".join(" ".join(line.split()) for line in tree.text_content().splitlines() if line.strip())
+
+
+def extract_extension_explorer(base_url, extensions):
+    """
+    Extract one document per language from each extension's latest README.
+
+    :param str base_url: the Extension Explorer's base URL
+    :param dict extensions: the contents of the Explorer's ``extensions.json`` file
+    :returns: a dict mapping language codes to lists of documents to index
+    :rtype: dict
+    """
+    base_url = base_url.rstrip("/")
+    parser = MarkdownIt("default", {"html": True})
+    documents = defaultdict(list)
+
+    for identifier, extension in extensions.items():
+        latest = extension["latest_version"]
+        version = extension["versions"][latest]
+        names = extension["name"]
+        for language, readme in version.get("readme", {}).items():
+            if readme and readme.strip():
+                documents[language].append(
+                    {
+                        "url": f"{base_url}/{language}/extensions/{identifier}/{latest}/",
+                        "title": names.get(language) or names.get("en") or identifier,
+                        "text": _extract_readme(parser, readme),
+                    }
+                )
+
+    return documents

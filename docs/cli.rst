@@ -48,19 +48,27 @@ with additional keys for each language and additional objects for each document.
 extension-explorer
 ------------------
 
-Prints the URL and the documents to index from the Extension Explorer as JSON.
+Prints one document for each non-empty README in each language of an extension's
+``latest_version``. Each document links to that version's documentation in the
+Extension Explorer and uses the localized extension name as its title. The text
+keeps section headings and inline field names, and omits the introductory title
+and code blocks.
 
 .. code-block:: bash
 
    ocdsindex extension-explorer FILE
 
--  ``FILE``: the Extension Explorer's `extensions.json <https://github.com/open-contracting/extension-explorer#get-extensions-data>`__ file
+-  ``FILE`` is a local copy of the Extension Explorer's `extensions.json <https://extensions.open-contracting.org/extensions.json>`__ file.
 
 Example:
 
 .. code-block:: bash
 
    ocdsindex extension-explorer path/to/extension_explorer/data/extensions.json > data.json
+
+The command reads the file without fetching individual extension pages. It
+uses the same JSON format as :ref:`sphinx`, so you can pass ``data.json``
+directly to :ref:`index`.
 
 .. _index:
 

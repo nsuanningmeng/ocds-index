@@ -34,7 +34,7 @@ The HTML files are uploaded to a web server, and served as a static website like
 2. Crawl
 ~~~~~~~~
 
-Once the HTML files are built, the :ref:`sphinx` or :ref:`extension-explorer` command crawls the files and extracts the documents to index, producing a JSON file for the next step.
+The :ref:`sphinx` command crawls the built HTML files. The :ref:`extension-explorer` command reads the ``extensions.json`` file used to build the Extension Explorer. Both commands produce a JSON file for the next step.
 
 An HTML file can contain one or more documents. Heading elements, like ``<h1>``, typically mark the start of a new document. A document follows this format:
 

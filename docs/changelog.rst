@@ -8,6 +8,7 @@ Added
 ~~~~~
 
 -  Add support for Python 3.15.
+-  Implement :ref:`extension-explorer` to index each extension's latest README in each available language.
 
 Removed
 ~~~~~~~

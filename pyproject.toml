@@ -24,6 +24,7 @@ dependencies = [
     "click",
     "elasticsearch[requests]>=9,<10",
     "lxml",
+    "markdown-it-py",
 ]
 
 [project.optional-dependencies]

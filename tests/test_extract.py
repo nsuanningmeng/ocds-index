@@ -1,8 +1,25 @@
 import pytest
 
 from ocdsindex.exceptions import MissingHeadingError
-from ocdsindex.extract import extract_sphinx
+from ocdsindex.extract import extract_extension_explorer, extract_sphinx
 from tests import expected, parse
+
+
+def test_extract_extension_explorer():
+    extensions = {
+        "lots": {
+            "name": {"en": "Lots"},
+            "latest_version": "main",
+            "versions": {
+                "main": {"readme": {"fr": "## Lots\n\nUn   lot\n\n<script>ignored()</script>", "es": ""}},
+            },
+        },
+        "location": {"name": {"en": "Location"}, "latest_version": "v2", "versions": {"v2": {}}},
+    }
+
+    assert extract_extension_explorer("https://example.org/", extensions) == {
+        "fr": [{"url": "https://example.org/fr/extensions/lots/main/", "title": "Lots", "text": "Lots\nUn lot"}]
+    }
 
 
 def test_extract_sphinx():

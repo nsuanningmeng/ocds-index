@@ -9,7 +9,7 @@ import elasticsearch
 
 from ocdsindex.allow import allow_sphinx
 from ocdsindex.crawler import Crawler
-from ocdsindex.extract import extract_sphinx
+from ocdsindex.extract import extract_extension_explorer, extract_sphinx
 
 LANGUAGE_MAP = {
     "en": "english",
@@ -78,7 +78,9 @@ def extension_explorer(file):
     Crawl the Extension Explorer's ``extensions.json`` file, generate documents to index, assign documents unique
     URLs, and print the base URL, timestamp, and documents as JSON.
     """
-    "https://extensions.open-contracting.org"
+    base_url = "https://extensions.open-contracting.org"
+    documents = extract_extension_explorer(base_url, json.load(file))
+    json.dump({"base_url": base_url, "created_at": int(time.time()), "documents": documents}, sys.stdout)
 
 
 @main.command()
